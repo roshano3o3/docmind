@@ -1,0 +1,36 @@
+[project]
+name = "docmind"
+version = "0.1.0"
+description = "A document intelligence assistant combining retrieval-augmented generation with agentic reasoning over your own documents."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic",
+    "langchain",
+    "langchain-community",
+    "langchain-anthropic",
+    "langgraph",
+    "chromadb",
+    "sentence-transformers",
+    "rank-bm25",
+    "pypdf",
+    "pydantic",
+    "pydantic-settings",
+    "python-dotenv",
+    "fastapi",
+    "uvicorn",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+    "mypy",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
