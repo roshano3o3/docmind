@@ -179,6 +179,47 @@ def hybrid_search(query: str, k: int = 5) -> list[Result]:
     return rerank(query, fused)[:k]
 
 
+def hybrid_search_with_scores(query: str, k: int = 5) -> list[dict]:
+    """Same pipeline as hybrid_search, but keeps every stage's score per chunk
+    (dense, sparse, fused RRF, final rerank) instead of just the final result.
+
+    Intended for observability/UI use (e.g. visualizing how reranking
+    reorders candidates) -- hybrid_search stays lean for the agent, which only
+    needs the final ranked text.
+    """
+    candidate_pool = max(k * 4, 20)
+    dense_results = dense_search(query, k=candidate_pool)
+    sparse_results = sparse_search(query, k=candidate_pool)
+    fused = reciprocal_rank_fusion(dense_results, sparse_results, k=candidate_pool)
+    reranked = rerank(query, fused)[:k]
+
+    dense_by_id = {r.chunk_id: r.score for r in dense_results}
+    sparse_by_id = {r.chunk_id: r.score for r in sparse_results}
+    fused_by_id = {r.chunk_id: r.score for r in fused}
+
+    return [
+        {
+            "chunk_id": r.chunk_id,
+            "source": r.source,
+            "page": r.page,
+            "text": r.text,
+            "dense_score": dense_by_id.get(r.chunk_id),
+            "sparse_score": sparse_by_id.get(r.chunk_id),
+            "fused_score": fused_by_id.get(r.chunk_id),
+            "rerank_score": r.score,
+        }
+        for r in reranked
+    ]
+
+
+def collection_stats() -> dict:
+    """Basic Chroma collection stats for health checks: chunk count and distinct source docs."""
+    collection = _get_collection()
+    data = collection.get(include=["metadatas"])
+    sources = {m["source"] for m in data["metadatas"]}
+    return {"collection_count": collection.count(), "doc_count": len(sources)}
+
+
 def _main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) < 2:

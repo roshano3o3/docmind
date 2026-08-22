@@ -12,7 +12,7 @@ from langgraph.graph import END, StateGraph
 from pydantic import BaseModel, Field
 
 from docmind.config import settings
-from docmind.retrieval.retriever import Result, hybrid_search
+from docmind.retrieval.retriever import Result, hybrid_search, hybrid_search_with_scores
 
 MODEL_NAME = "claude-sonnet-4-6"
 MAX_REWRITES = 2
@@ -205,6 +205,52 @@ def run_agent(question: str) -> dict:
         "rewrite_count": final_state["rewrite_count"],
         "trace": final_state["trace"],
         "retrieved": final_state["retrieved"],
+        "final_query": final_state["question"],
+    }
+
+
+def stream_agent(question: str):
+    """Yield one event per completed graph node, for real-time UI animation.
+
+    Each node event is `{"type": "node", "node": name, ...node-specific fields}`.
+    The final event is `{"type": "done", ...}` with the complete answer, and
+    also carries `retrieved_chunks` with the full dense/sparse/fused/rerank
+    score breakdown (recomputed once, locally -- no extra LLM cost -- against
+    the final, possibly-rewritten query the agent actually retrieved with).
+    """
+    initial_state: AgentState = {
+        "question": question,
+        "retrieved": [],
+        "generation": "",
+        "grade_relevant": False,
+        "rewrite_count": 0,
+        "hallucination_ok": False,
+        "citations": [],
+        "trace": [],
+    }
+    accumulated: dict = dict(initial_state)
+
+    for update in _get_graph().stream(initial_state, stream_mode="updates"):
+        for node_name, node_state in update.items():
+            accumulated.update(node_state)
+            event = {"type": "node", "node": node_name}
+            if "grade_relevant" in node_state:
+                event["grade_relevant"] = node_state["grade_relevant"]
+            if "rewrite_count" in node_state:
+                event["rewrite_count"] = node_state["rewrite_count"]
+            if "hallucination_ok" in node_state:
+                event["hallucination_ok"] = node_state["hallucination_ok"]
+            yield event
+
+    retrieved_chunks = hybrid_search_with_scores(accumulated["question"], k=settings.top_k)
+    yield {
+        "type": "done",
+        "answer": accumulated["generation"],
+        "citations": accumulated["citations"],
+        "low_confidence": not accumulated["hallucination_ok"],
+        "rewrite_count": accumulated["rewrite_count"],
+        "trace": accumulated["trace"],
+        "retrieved_chunks": retrieved_chunks,
     }
 
 
