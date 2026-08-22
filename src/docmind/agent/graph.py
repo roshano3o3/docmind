@@ -204,10 +204,12 @@ def run_agent(question: str) -> dict:
         "low_confidence": not final_state["hallucination_ok"],
         "rewrite_count": final_state["rewrite_count"],
         "trace": final_state["trace"],
+        "retrieved": final_state["retrieved"],
     }
 
 
 def _main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) < 2:
         print('Usage: python -m docmind.agent.graph "your question"')
         raise SystemExit(1)

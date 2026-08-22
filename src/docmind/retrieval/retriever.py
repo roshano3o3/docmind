@@ -180,6 +180,7 @@ def hybrid_search(query: str, k: int = 5) -> list[Result]:
 
 
 def _main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) < 2:
         print('Usage: python -m docmind.retrieval.retriever "your question"')
         raise SystemExit(1)

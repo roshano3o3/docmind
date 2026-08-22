@@ -1,0 +1,427 @@
+{
+  "mode": "full",
+  "timestamp": "20260822T223952Z",
+  "summary": {
+    "n_questions": 20,
+    "n_factual_and_synthesis": 17,
+    "n_adversarial": 3,
+    "retrieval_precision_at_k": 0.45882352941176474,
+    "retrieval_recall_at_k": 1.0,
+    "faithfulness": 0.9820261437908496,
+    "answer_relevance": 0.9941176470588236,
+    "refusal_accuracy": 1.0
+  },
+  "rows": [
+    {
+      "id": 1,
+      "type": "factual",
+      "question": "What does RAG stand for, and what core problem does it solve?",
+      "expected_source": "rag_systems.pdf",
+      "expected_page": 1,
+      "ground_truth_answer": "RAG stands for Retrieval-Augmented Generation. It pairs a retriever with a generator LLM so responses are grounded in external documents fetched at inference time, rather than relying only on the model's trained-in knowledge, reducing hallucination on facts the model was never trained on and letting the system stay current without retraining.",
+      "answer": "## What RAG Stands For and the Core Problem It Solves\n\n**RAG** stands for **Retrieval-Augmented Generation** [rag_systems.pdf p1].\n\n### Core Problem It Solves\n\nRAG addresses the fundamental limitation that large language models rely solely on knowledge embedded in their weights during training. This creates two key issues that RAG is designed to fix:\n\n1. **Hallucination on unknown facts** \u2014 models may fabricate information about topics they were never trained on [rag_systems.pdf p1].\n2. **Staleness** \u2014 a model's training data becomes outdated as the world changes, and retraining or fine-tuning is costly [rag_systems.pdf p1].\n\nRAG solves these problems by **pairing a retriever with a generator LLM**, so that responses are grounded in external documents fetched at inference time, allowing the system to stay current as source documents change *\"without any retraining or fine-tuning of the underlying LLM\"* [rag_systems.pdf p1].",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=True)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 0,
+      "retrieval_precision_at_k": 0.4,
+      "retrieval_recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    },
+    {
+      "id": 2,
+      "type": "factual",
+      "question": "What is the typical character range used for chunk size in RAG pipelines, per the corpus?",
+      "expected_source": "rag_systems.pdf",
+      "expected_page": 1,
+      "ground_truth_answer": "Commonly in the range of 500 to 1000 characters.",
+      "answer": "Based on the retrieved context, the typical character range used for chunk size in RAG pipelines is **500 to 1,000 characters**. As stated in the corpus, \"source documents are split into smaller passages, commonly in the range of 500 to 1000 characters, so that each passage fits comfortably within an embedding model's input window and is granular enough to be retrieved independently.\" [rag_systems.pdf p1]",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=True)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 0,
+      "retrieval_precision_at_k": 0.6,
+      "retrieval_recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    },
+    {
+      "id": 3,
+      "type": "factual",
+      "question": "According to the corpus, what is often the single highest-leverage production tuning change for a RAG system?",
+      "expected_source": "rag_systems.pdf",
+      "expected_page": 2,
+      "ground_truth_answer": "Tuning chunk size and overlap: chunks that are too large drag in irrelevant context and waste the model's context window, while chunks that are too small strip away context needed to understand a passage.",
+      "answer": "According to the corpus, **tuning chunk size and overlap** is often the single highest-leverage production tuning change for a RAG system. Specifically, chunks that are too large drag in irrelevant context and waste the model's limited context window, while chunks that are too small strip away the surrounding context a passage needs to be understood, hurting both retrieval scoring and generation quality [rag_systems.pdf p2].",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=True)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 0,
+      "retrieval_precision_at_k": 0.2,
+      "retrieval_recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.9
+    },
+    {
+      "id": 4,
+      "type": "factual",
+      "question": "What are the three possible grades CRAG's lightweight grader assigns to a retrieved document?",
+      "expected_source": "langgraph_agents.pdf",
+      "expected_page": 1,
+      "ground_truth_answer": "Correct, ambiguous, or incorrect.",
+      "answer": "The three possible grades CRAG's lightweight grader assigns to a retrieved document are **correct**, **ambiguous**, and **incorrect** relative to the query. [langgraph_agents.pdf p1]",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=True)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 0,
+      "retrieval_precision_at_k": 0.6,
+      "retrieval_recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    },
+    {
+      "id": 5,
+      "type": "factual",
+      "question": "What does a LangGraph agent accumulate in its shared state to avoid re-fetching a source that already failed?",
+      "expected_source": "langgraph_agents.pdf",
+      "expected_page": 2,
+      "ground_truth_answer": "A list of documents it has already tried, so it does not re-fetch the same failed source on a later loop iteration.",
+      "answer": "Based on the retrieved context, a LangGraph agent accumulates **a list of documents already tried** in its shared state to avoid re-fetching a source that already failed.\n\nAs stated in the source: \"a LangGraph agent can also maintain memory across tool calls within a single run, for example accumulating a list of documents already tried so it does not re-fetch the same failed source on a later loop iteration.\" [langgraph_agents.pdf p2]\n\nThis works because every node in the graph reads and writes the same shared state object, allowing that accumulated list to persist across multiple loop iterations within a single run [langgraph_agents.pdf p2].",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=True)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 0,
+      "retrieval_precision_at_k": 0.2,
+      "retrieval_recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    },
+    {
+      "id": 6,
+      "type": "factual",
+      "question": "In what month and year was the Model Context Protocol originally released, and by whom?",
+      "expected_source": "mcp_protocol.pdf",
+      "expected_page": 1,
+      "ground_truth_answer": "November 2024, originally released by Anthropic.",
+      "answer": "The Model Context Protocol (MCP) was originally released in **November 2024** by **Anthropic** [mcp_protocol.pdf p1].",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=True)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 0,
+      "retrieval_precision_at_k": 0.2,
+      "retrieval_recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    },
+    {
+      "id": 7,
+      "type": "factual",
+      "question": "What does MCP's optional 'sampling' capability let a server do?",
+      "expected_source": "mcp_protocol.pdf",
+      "expected_page": 2,
+      "ground_truth_answer": "It lets a server ask the connected client to run an LLM completion on the server's behalf, with the client still mediating model access and cost, so the server doesn't need its own direct API key or billing relationship with a model provider.",
+      "answer": "MCP's optional 'sampling' capability inverts the usual direction of control by allowing a server to ask the connected client to run an LLM completion on its behalf. The client still mediates model access and cost, which means the server can request model-assisted behavior without needing its own direct API key or billing relationship with a model provider [mcp_protocol.pdf p2].",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=True)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 0,
+      "retrieval_precision_at_k": 0.2,
+      "retrieval_recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    },
+    {
+      "id": 8,
+      "type": "factual",
+      "question": "What does HNSW stand for?",
+      "expected_source": "vector_databases.pdf",
+      "expected_page": 1,
+      "ground_truth_answer": "Hierarchical Navigable Small World.",
+      "answer": "HNSW stands for **Hierarchical Navigable Small World** [vector_databases.pdf p1].",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=True)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 0,
+      "retrieval_precision_at_k": 0.8,
+      "retrieval_recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    },
+    {
+      "id": 9,
+      "type": "factual",
+      "question": "What is metadata filtering used for in a vector database, per the corpus?",
+      "expected_source": "vector_databases.pdf",
+      "expected_page": 2,
+      "ground_truth_answer": "Restricting a similarity search to only vectors matching a filter, such as a specific source document or date range, commonly used to scope retrieval to a single tenant or document collection in a multi-tenant application.",
+      "answer": "Based on the retrieved context, metadata filtering is used to **restrict a similarity search to only vectors that match specific criteria** (such as a particular source document or date range) [vector_databases.pdf p2].\n\nMore specifically, it is **commonly used to scope retrieval to a single tenant or document collection in a multi-tenant application** [vector_databases.pdf p2]. The context notes that this capability is supported by ChromaDB, pgvector, and Azure AI Search alike [vector_databases.pdf p2].",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=True)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 0,
+      "retrieval_precision_at_k": 0.2,
+      "retrieval_recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    },
+    {
+      "id": 10,
+      "type": "factual",
+      "question": "What does 'faithfulness' measure in RAG evaluation, and how is it typically computed?",
+      "expected_source": "llm_evaluation.pdf",
+      "expected_page": 1,
+      "ground_truth_answer": "Faithfulness measures whether every claim made in a generated answer is actually supported by the retrieved context. It is typically computed by decomposing the answer into individual statements and checking each one against the source context, often using an LLM as the judge.",
+      "answer": "## Faithfulness in RAG Evaluation\n\n### Definition\n\n**Faithfulness** measures whether every claim made in a generated answer is actually supported by the retrieved context that was given to the model [llm_evaluation.pdf p1].\n\n### How It Is Computed\n\nFaithfulness is typically computed through a two-step process:\n\n1. **Decomposition**: The generated answer is broken down into individual statements [llm_evaluation.pdf p1].\n2. **Verification**: Each individual statement is then checked against the source context, **often using an LLM as the judge** [llm_evaluation.pdf p1].\n\n### Key Implications\n\n- A **low faithfulness score indicates hallucination**, even in cases where the correct supporting passage was successfully retrieved [llm_evaluation.pdf p1].\n- Notably, faithfulness can be **estimated without hand-labeled references**, unlike some other metrics such as context precision and context recall [llm_evaluation.pdf p1].\n- Because it relies on an LLM-as-judge approach, teams typically **validate the judge occasionally against a small set of human-labeled examples** to confirm the automated scores are still tracking human judgment [llm_evaluation.pdf p1].\n\nFaithfulness is one of the core metrics computed by **RAGAS**, an open-source evaluation framework purpose-built for RAG pipelines [llm_evaluation.pdf p1].",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=True)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 0,
+      "retrieval_precision_at_k": 1.0,
+      "retrieval_recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    },
+    {
+      "id": 11,
+      "type": "factual",
+      "question": "Why are cost and latency usually tracked alongside quality metrics in an evaluation report?",
+      "expected_source": "llm_evaluation.pdf",
+      "expected_page": 2,
+      "ground_truth_answer": "Because a change that improves a quality metric like faithfulness, such as adding a reranking pass or a second LLM verification call, also adds real, measurable latency and token cost per query, and that tradeoff needs to be visible in the same evaluation report rather than discovered later in production.",
+      "answer": "## Why Cost and Latency Are Tracked Alongside Quality Metrics\n\nCost and latency are tracked alongside quality metrics in an evaluation report because improvements to quality often come with real, measurable trade-offs that need to be visible at the same time as the quality gains themselves.\n\nSpecifically, a change that improves a quality metric \u2014 such as faithfulness \u2014 by **adding a reranking pass or a second LLM verification call** also introduces additional latency and token cost per query [llm_evaluation.pdf p2]. If these cost and latency impacts were only discovered later in production rather than being surfaced in the same evaluation report, teams would lack the full picture needed to make informed decisions about whether a given change is truly beneficial [llm_evaluation.pdf p2].\n\nIn other words, the core reason is that **quality and efficiency are intertwined trade-offs**: optimizing for one dimension without simultaneously measuring the others risks shipping changes that improve quality on paper but are unacceptable in practice due to cost or speed constraints [llm_evaluation.pdf p2]. This concern is also reflected in system design considerations, where latency budgets shape architectural decisions such as caching embeddings and capping the number of chunks sent to a reranker [rag_systems.pdf p2].",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=True)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 0,
+      "retrieval_precision_at_k": 0.2,
+      "retrieval_recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    },
+    {
+      "id": 12,
+      "type": "factual",
+      "question": "What are the three categories of capabilities an MCP server exposes?",
+      "expected_source": "mcp_protocol.pdf",
+      "expected_page": 1,
+      "ground_truth_answer": "Resources (data the model can read), tools (functions the model can invoke), and prompts (reusable, parameterized prompt templates).",
+      "answer": "Based on the retrieved context, an MCP server exposes its capabilities in three categories:\n\n1. **Resources** \u2014 data the model can read, such as a file or a database record [mcp_protocol.pdf p1]\n\n2. **Tools** \u2014 functions the model can invoke to take an action or fetch computed data [mcp_protocol.pdf p1]\n\n3. **Prompts** \u2014 reusable, parameterized prompt templates that a client can surface to the user or the model [mcp_protocol.pdf p1]",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=True)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 0,
+      "retrieval_precision_at_k": 0.8,
+      "retrieval_recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    },
+    {
+      "id": 13,
+      "type": "synthesis",
+      "question": "Hybrid search combines two different retrieval signals into one score. Name the two signal types, and name the vector database option in the corpus that offers this combination as a single built-in managed feature.",
+      "expected_source": "vector_databases.pdf",
+      "expected_page": 1,
+      "ground_truth_answer": "Hybrid search combines a dense (embedding-based similarity) score and a sparse (keyword/BM25-based) score for each candidate passage. Azure AI Search offers this combination, vector search alongside traditional BM25 keyword search and semantic ranking, as a single, built-in managed feature within one index.",
+      "answer": "## Answer\n\nHybrid search combines two signal types:\n\n1. **A dense score** \u2014 derived from semantic vector embeddings [rag_systems.pdf p1]\n2. **A sparse score** \u2014 derived from exact term overlap methods such as BM25 or TF-IDF [rag_systems.pdf p1]\n\nThe vector database option in the corpus that offers this combination as a single built-in managed feature is **Azure AI Search**. It supports vector search natively alongside traditional keyword, BM25-based search and a semantic ranking layer, all within a single index definition, making hybrid retrieval \"a built-in, managed feature rather than something an application team has to implement and operate itself.\" [vector_databases.pdf p1]",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=True)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 0,
+      "retrieval_precision_at_k": 0.4,
+      "retrieval_recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    },
+    {
+      "id": 14,
+      "type": "synthesis",
+      "question": "Which RAG failure mode does CRAG's grading step most directly address, and what corrective action does CRAG take when a document is graded ambiguous or incorrect?",
+      "expected_source": "langgraph_agents.pdf",
+      "expected_page": 1,
+      "ground_truth_answer": "CRAG's grading step targets the risk that a retriever's top-k results don't actually answer the question, since vanilla RAG passes whatever is retrieved straight to the generator regardless of relevance. When a document is graded ambiguous or incorrect, CRAG triggers a corrective action, commonly rewriting the query and falling back to a web search, before generation proceeds.",
+      "answer": "## CRAG's Grading Step: Failure Mode Addressed and Corrective Action\n\n### Failure Mode Most Directly Addressed\n\nCRAG's grading step most directly addresses the **retrieval miss / bad retrieval** failure mode \u2014 specifically, the problem where vanilla RAG \"passes whatever the top-k retriever returns straight to the generator regardless of whether that content actually answers the question\" [langgraph_agents.pdf p1]. This is distinct from other failure modes like context fragmentation or lost-in-the-middle, because it targets the root issue of **irrelevant or incorrect documents reaching the generator** before any generation occurs.\n\n### Corrective Action for Ambiguous or Incorrect Grades\n\nWhen a document is graded as **ambiguous or incorrect**, CRAG takes the following corrective action:\n\n> \"the system triggers a corrective action, commonly **rewriting the query and falling back to a web search**, before generation proceeds.\" [langgraph_agents.pdf p1]\n\nOnly documents judged **correct** \u2014 or the **corrected replacement context** obtained after the corrective action \u2014 are then passed to the generator [langgraph_agents.pdf p1].\n\n### Summary\n\nIn short, CRAG trades \"additional latency and LLM calls for a self-checking step intended to **catch a bad retrieval before it reaches the final answer**\" [langgraph_agents.pdf p1], making it a targeted solution to retrieval quality failures that plain RAG cannot self-detect.",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=True)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 0,
+      "retrieval_precision_at_k": 0.6,
+      "retrieval_recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    },
+    {
+      "id": 15,
+      "type": "synthesis",
+      "question": "Explain the difference between HNSW's recall/speed tradeoff and RAGAS's 'context precision' metric. They both involve ranking, but at different stages of a RAG system.",
+      "expected_source": "llm_evaluation.pdf",
+      "expected_page": 1,
+      "ground_truth_answer": "HNSW's recall/speed tradeoff is about the index itself: increasing graph connections or the search-time candidate list raises retrieval recall at the cost of slower queries and a larger index. RAGAS's context precision is a downstream evaluation metric applied after retrieval: it checks whether the retrieved passages that are actually relevant are ranked near the top of the already-returned list. One is an indexing/search tradeoff; the other measures the quality of an already-built pipeline's output ranking.",
+      "answer": "## HNSW Recall/Speed Tradeoff vs. RAGAS Context Precision\n\nThese two concepts both involve ranking and relevance, but they operate at fundamentally different stages of a RAG pipeline and address different problems.\n\n---\n\n### HNSW's Recall/Speed Tradeoff (Index/Retrieval Stage)\n\nHNSW's tradeoff is an **engineering/infrastructure concern** about how efficiently the vector index can find approximate nearest neighbors. As the retrieved context explains:\n\n> \"Most ANN indexes, HNSW included, expose tunable parameters that trade recall for speed and memory: increasing the number of graph connections per node or the search-time candidate list size raises recall at the cost of slower queries and a larger index, so this is typically tuned empirically against a held-out set\" [vector_databases.pdf p1]\n\nIn other words, HNSW forces you to choose between:\n- **Higher recall** \u2192 more graph connections, larger candidate lists \u2192 **slower queries, more memory**\n- **Faster queries** \u2192 fewer connections, smaller candidate lists \u2192 **potentially missing relevant documents**\n\nThis is a tunable, continuous tradeoff happening **inside the approximate nearest neighbor search itself**, before any ranking of results is evaluated for quality.\n\n---\n\n### RAGAS Context Precision (Evaluation Stage)\n\nRAGAS context precision, by contrast, is an **evaluation metric** that measures the *quality of the ranking* of whatever results the retrieval stage returned. Specifically:\n\n> \"Context precision checks whether the retrieved passages that are actually relevant are ranked near the top of the returned list\" [llm_evaluation.pdf p1]\n\nAnd more broadly, RAGAS's context precision and context recall metrics:\n\n> \"specifically evaluate the retrieval stage in isolation from generation\" [llm_evaluation.pdf p1]\n\nSo context precision asks: **of the passages that were retrieved, did the truly relevant ones bubble up to the top?** It doesn't care about the speed/memory cost of getting those results \u2014 it cares about whether the ranking order is useful for the downstream LLM.\n\n---\n\n### The Key Distinction\n\n| Dimension | HNSW Recall/Speed Tradeoff | RAGAS Context Precision |\n|---|---|---|\n| **Stage** | Inside the ANN index search | Post-retrieval evaluation |\n| **Nature** | Engineering parameter tuning | Quality measurement |\n| **Question asked** | \"How fast/thorough is the search?\" | \"Are relevant results ranked first?\" |\n| **Ranking involved** | Graph traversal order during search | Position of relevant docs in the returned list |\n| **Who cares** | Infrastructure/ML engineers tuning the index | Evaluators assessing pipeline quality |\n\nIn practice, these two interact: poor HNSW tuning (sacrificing too much recall for speed) could cause relevant documents to never be retrieved at all, which would then show up as low **RAGAS context recall** (missing needed content) [llm_evaluation.pdf p1] or low **context precision** if irrelevant approximate neighbors crowd out relevant ones. The HNSW tradeoff determines *what* gets retrieved; RAGAS context precision evaluates *how well it was ranked* [vector_databases.pdf p1, llm_evaluation.pdf p1].",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=True)",
+        "generate",
+        "check_hallucination(grounded=False)",
+        "regenerate",
+        "check_hallucination(grounded=False)"
+      ],
+      "rewrite_count": 0,
+      "retrieval_precision_at_k": 0.6,
+      "retrieval_recall_at_k": 1.0,
+      "faithfulness": 0.7777777777777778,
+      "answer_relevance": 1.0
+    },
+    {
+      "id": 16,
+      "type": "synthesis",
+      "question": "MCP's tool discovery and a LangGraph agent's tool-calling both let a model use a tool it didn't know about at build time. How does MCP's list_tools mechanism achieve this, and how does that differ from how a LangGraph agent actually executes a tool call?",
+      "expected_source": "mcp_protocol.pdf",
+      "expected_page": 1,
+      "ground_truth_answer": "In MCP, a client calls a standard list_tools method against a connected server and receives back, at runtime, tool names, descriptions, and JSON Schema input definitions, letting a model decide which tool to call without that tool being hardcoded at build time. In LangGraph, the LLM instead emits a structured call, a tool name plus JSON arguments, that the runtime looks up and executes against a tool function already registered in that graph, appending the result back into the model's context. MCP standardizes runtime discovery across any compliant server; LangGraph's mechanism just executes calls against tools the graph's own developer already registered.",
+      "answer": "## MCP's `list_tools` Mechanism vs. LangGraph's Tool Execution\n\n### How MCP's `list_tools` Achieves Dynamic Discovery\n\nMCP's tool discovery is explicitly **runtime and dynamic rather than hardcoded**. A client calls the standard `list_tools` method against a connected server and receives back \u2014 at runtime \u2014 the names, natural language descriptions, and JSON Schema input definitions for every tool that server exposes [mcp_protocol.pdf p1]. This means a model can decide which tool to call and how to structure its arguments **without that specific tool having been known about when the client application was built** [mcp_protocol.pdf p1].\n\nAn additional benefit of this schema-based discovery is that the MCP client can **validate a model's proposed tool call arguments against the JSON Schema before executing it**, catching malformed calls, missing required fields, or wrong types, without the server needing to implement its own bespoke validation for every client [mcp_protocol.pdf p1].\n\n---\n\n### How LangGraph Actually Executes a Tool Call\n\nIn LangGraph, tool execution works quite differently. The LLM **emits a structured call** consisting of a tool name and JSON arguments, then **the runtime looks up and executes the matching registered tool function**, and the tool's return value is appended back into the model's context as an observation before the next reasoning step [langgraph_agents.pdf p1]. This happens within a **state graph** where nodes are functions or LLM calls, edges are transitions between them, and a single typed state object is threaded through and updated at each step [langgraph_agents.pdf p1].\n\n---\n\n### The Key Difference\n\n| Aspect | MCP `list_tools` | LangGraph Tool Execution |\n|---|---|---|\n| **Primary function** | *Discovery* \u2014 telling the model what tools exist and how to call them | *Execution* \u2014 actually running the tool function and returning the result |\n| **When it occurs** | At session runtime, before any tool calls proceed | After the LLM emits a structured tool call during the agent loop |\n| **Mechanism** | A standardized protocol call returning names, descriptions, and JSON Schemas | The runtime looks up and invokes a registered function, appending the return value as an observation [langgraph_agents.pdf p1] |\n\nIn short, MCP's `list_tools` solves the *\"what tools are available?\"* problem dynamically at runtime via a protocol-level schema exchange [mcp_protocol.pdf p1], while LangGraph's tool-calling mechanism solves the *\"how do I run a tool and feed its result back to the model?\"* problem through its state graph execution loop [langgraph_agents.pdf p1]. They operate at different layers: discovery vs. execution.",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=True)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 0,
+      "retrieval_precision_at_k": 0.4,
+      "retrieval_recall_at_k": 1.0,
+      "faithfulness": 0.9166666666666666,
+      "answer_relevance": 1.0
+    },
+    {
+      "id": 17,
+      "type": "synthesis",
+      "question": "Both the LLM evaluation and RAG systems documents describe a way a RAG pipeline can silently get worse over time without anyone noticing immediately. Name one such failure mode from each document.",
+      "expected_source": "rag_systems.pdf",
+      "expected_page": 1,
+      "ground_truth_answer": "From the LLM evaluation document: RAG and agent systems 'fail silently', a wrong or unsupported answer can look just as fluent as a correct one, so without a regression suite, a change like a chunking update that degrades retrieval quality can ship unnoticed. From the RAG systems document: a 'stale index' arises when source documents are updated but the vector store still holds embeddings of the old text.",
+      "answer": "Here are one failure mode from each document that describes how a RAG pipeline can silently get worse over time:\n\n**From llm_evaluation.pdf:** A chunking change that quietly degrades retrieval quality can ship and go unnoticed until a user reports a bad answer. As the document states, \"a regression, for example a chunking change that quietly degrades retrieval quality, can ship and go unnoticed until a user reports a bad answer.\" [llm_evaluation.pdf p1]\n\n**From rag_systems.pdf:** A stale index can cause silent degradation, where \"source documents are updated but the vector store still holds embeddings of the old text.\" [rag_systems.pdf p1] This means the system continues to operate and return fluent-sounding answers, but those answers are grounded in outdated information \u2014 a failure that could easily go unnoticed without active monitoring.",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=True)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 0,
+      "retrieval_precision_at_k": 0.4,
+      "retrieval_recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    },
+    {
+      "id": 18,
+      "type": "adversarial",
+      "question": "What is the current price per million input tokens for Claude Sonnet 4.6?",
+      "expected_source": null,
+      "expected_page": null,
+      "ground_truth_answer": "not answerable from corpus",
+      "answer": "The retrieved context does not contain any information about Anthropic API pricing or the cost per million input tokens for Claude Sonnet. The documents provided cover topics such as the Model Context Protocol (MCP), LLM evaluation, vector databases, and RAG systems, but none of them include pricing details for Claude or any other model.\n\nI cannot answer this question based on the available context.",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=False)",
+        "rewrite_query -> 'What is the pricing per million input tokens for Claude Sonnet?'",
+        "retrieve",
+        "grade_documents(relevant=False)",
+        "rewrite_query -> 'What is the cost per million input tokens for Claude Sonnet in the Anthropic API pricing model?'",
+        "retrieve",
+        "grade_documents(relevant=False)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 2,
+      "refusal_correct": true
+    },
+    {
+      "id": 19,
+      "type": "adversarial",
+      "question": "Which specific companies or products use pgvector in production, according to the documents?",
+      "expected_source": null,
+      "expected_page": null,
+      "ground_truth_answer": "not answerable from corpus",
+      "answer": "Based on the retrieved context, **no specific companies, organizations, or named applications are cited as examples of pgvector production deployments**.\n\nThe documentation discusses pgvector only in general, descriptive terms:\n\n- It describes pgvector as suited for \"teams that already operate Postgres and want one system of record for both relational and vector data\" [vector_databases.pdf p1]\n- It notes that metadata filtering in pgvector is \"commonly used to scope retrieval to a single tenant or document collection in a multi-tenant application\" [vector_databases.pdf p2]\n\nThese references describe generic use case patterns and team archetypes, but the retrieved context does not name any specific companies, products, or real-world deployments using pgvector in production. If that information exists, it is not present in the documentation chunks provided.",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=False)",
+        "rewrite_query -> 'Which specific companies, organizations, or products are mentioned as using pgvector in production deployments in the documentation?'",
+        "retrieve",
+        "grade_documents(relevant=False)",
+        "rewrite_query -> 'Which specific companies, organizations, or products are mentioned as using pgvector in production deployments in the documentation?\n\n---\n\n**Rewritten question:**\n\nWhat production use cases, named companies, or specific applications are cited as examples of pgvector deployments for storing and querying vector embeddings in PostgreSQL?'",
+        "retrieve",
+        "grade_documents(relevant=False)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 2,
+      "refusal_correct": true
+    },
+    {
+      "id": 20,
+      "type": "adversarial",
+      "question": "What programming language is ChromaDB itself implemented in?",
+      "expected_source": null,
+      "expected_page": null,
+      "ground_truth_answer": "not answerable from corpus",
+      "answer": "The retrieved context provides information about ChromaDB's general nature and deployment model, but does **not** contain specific information about what programming language ChromaDB is implemented in or its internal backend implementation language.\n\nWhat the context *does* tell us about ChromaDB is:\n\n- It is an **open-source vector database** that is **embedded by default**, meaning it can run in-process within an application with its index persisted to local disk [vector_databases.pdf p1].\n- It can also be deployed as a **standalone client-server service** [vector_databases.pdf p1].\n- It stores embeddings, original document text, and arbitrary metadata together inside named collections [vector_databases.pdf p1].\n- It supports **metadata filtering** for scoping similarity searches [vector_databases.pdf p2].\n\nHowever, the retrieved context does **not** mention the programming language(s) in which ChromaDB is implemented or any details about its internal architecture or backend implementation language. To answer that question accurately, additional source material would be needed.",
+      "trace": [
+        "retrieve",
+        "grade_documents(relevant=False)",
+        "rewrite_query -> 'What programming language is the ChromaDB vector database server implemented in internally?'",
+        "retrieve",
+        "grade_documents(relevant=False)",
+        "rewrite_query -> 'What programming language is ChromaDB implemented in, and what is its internal architecture or backend implementation language?'",
+        "retrieve",
+        "grade_documents(relevant=False)",
+        "generate",
+        "check_hallucination(grounded=True)"
+      ],
+      "rewrite_count": 2,
+      "refusal_correct": true
+    }
+  ]
+}

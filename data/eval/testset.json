@@ -1,0 +1,162 @@
+[
+  {
+    "id": 1,
+    "type": "factual",
+    "question": "What does RAG stand for, and what core problem does it solve?",
+    "ground_truth_answer": "RAG stands for Retrieval-Augmented Generation. It pairs a retriever with a generator LLM so responses are grounded in external documents fetched at inference time, rather than relying only on the model's trained-in knowledge, reducing hallucination on facts the model was never trained on and letting the system stay current without retraining.",
+    "expected_source": "rag_systems.pdf",
+    "expected_page": 1
+  },
+  {
+    "id": 2,
+    "type": "factual",
+    "question": "What is the typical character range used for chunk size in RAG pipelines, per the corpus?",
+    "ground_truth_answer": "Commonly in the range of 500 to 1000 characters.",
+    "expected_source": "rag_systems.pdf",
+    "expected_page": 1
+  },
+  {
+    "id": 3,
+    "type": "factual",
+    "question": "According to the corpus, what is often the single highest-leverage production tuning change for a RAG system?",
+    "ground_truth_answer": "Tuning chunk size and overlap: chunks that are too large drag in irrelevant context and waste the model's context window, while chunks that are too small strip away context needed to understand a passage.",
+    "expected_source": "rag_systems.pdf",
+    "expected_page": 2
+  },
+  {
+    "id": 4,
+    "type": "factual",
+    "question": "What are the three possible grades CRAG's lightweight grader assigns to a retrieved document?",
+    "ground_truth_answer": "Correct, ambiguous, or incorrect.",
+    "expected_source": "langgraph_agents.pdf",
+    "expected_page": 1
+  },
+  {
+    "id": 5,
+    "type": "factual",
+    "question": "What does a LangGraph agent accumulate in its shared state to avoid re-fetching a source that already failed?",
+    "ground_truth_answer": "A list of documents it has already tried, so it does not re-fetch the same failed source on a later loop iteration.",
+    "expected_source": "langgraph_agents.pdf",
+    "expected_page": 2
+  },
+  {
+    "id": 6,
+    "type": "factual",
+    "question": "In what month and year was the Model Context Protocol originally released, and by whom?",
+    "ground_truth_answer": "November 2024, originally released by Anthropic.",
+    "expected_source": "mcp_protocol.pdf",
+    "expected_page": 1
+  },
+  {
+    "id": 7,
+    "type": "factual",
+    "question": "What does MCP's optional 'sampling' capability let a server do?",
+    "ground_truth_answer": "It lets a server ask the connected client to run an LLM completion on the server's behalf, with the client still mediating model access and cost, so the server doesn't need its own direct API key or billing relationship with a model provider.",
+    "expected_source": "mcp_protocol.pdf",
+    "expected_page": 2
+  },
+  {
+    "id": 8,
+    "type": "factual",
+    "question": "What does HNSW stand for?",
+    "ground_truth_answer": "Hierarchical Navigable Small World.",
+    "expected_source": "vector_databases.pdf",
+    "expected_page": 1
+  },
+  {
+    "id": 9,
+    "type": "factual",
+    "question": "What is metadata filtering used for in a vector database, per the corpus?",
+    "ground_truth_answer": "Restricting a similarity search to only vectors matching a filter, such as a specific source document or date range, commonly used to scope retrieval to a single tenant or document collection in a multi-tenant application.",
+    "expected_source": "vector_databases.pdf",
+    "expected_page": 2
+  },
+  {
+    "id": 10,
+    "type": "factual",
+    "question": "What does 'faithfulness' measure in RAG evaluation, and how is it typically computed?",
+    "ground_truth_answer": "Faithfulness measures whether every claim made in a generated answer is actually supported by the retrieved context. It is typically computed by decomposing the answer into individual statements and checking each one against the source context, often using an LLM as the judge.",
+    "expected_source": "llm_evaluation.pdf",
+    "expected_page": 1
+  },
+  {
+    "id": 11,
+    "type": "factual",
+    "question": "Why are cost and latency usually tracked alongside quality metrics in an evaluation report?",
+    "ground_truth_answer": "Because a change that improves a quality metric like faithfulness, such as adding a reranking pass or a second LLM verification call, also adds real, measurable latency and token cost per query, and that tradeoff needs to be visible in the same evaluation report rather than discovered later in production.",
+    "expected_source": "llm_evaluation.pdf",
+    "expected_page": 2
+  },
+  {
+    "id": 12,
+    "type": "factual",
+    "question": "What are the three categories of capabilities an MCP server exposes?",
+    "ground_truth_answer": "Resources (data the model can read), tools (functions the model can invoke), and prompts (reusable, parameterized prompt templates).",
+    "expected_source": "mcp_protocol.pdf",
+    "expected_page": 1
+  },
+  {
+    "id": 13,
+    "type": "synthesis",
+    "question": "Hybrid search combines two different retrieval signals into one score. Name the two signal types, and name the vector database option in the corpus that offers this combination as a single built-in managed feature.",
+    "ground_truth_answer": "Hybrid search combines a dense (embedding-based similarity) score and a sparse (keyword/BM25-based) score for each candidate passage. Azure AI Search offers this combination, vector search alongside traditional BM25 keyword search and semantic ranking, as a single, built-in managed feature within one index.",
+    "expected_source": "vector_databases.pdf",
+    "expected_page": 1
+  },
+  {
+    "id": 14,
+    "type": "synthesis",
+    "question": "Which RAG failure mode does CRAG's grading step most directly address, and what corrective action does CRAG take when a document is graded ambiguous or incorrect?",
+    "ground_truth_answer": "CRAG's grading step targets the risk that a retriever's top-k results don't actually answer the question, since vanilla RAG passes whatever is retrieved straight to the generator regardless of relevance. When a document is graded ambiguous or incorrect, CRAG triggers a corrective action, commonly rewriting the query and falling back to a web search, before generation proceeds.",
+    "expected_source": "langgraph_agents.pdf",
+    "expected_page": 1
+  },
+  {
+    "id": 15,
+    "type": "synthesis",
+    "question": "Explain the difference between HNSW's recall/speed tradeoff and RAGAS's 'context precision' metric. They both involve ranking, but at different stages of a RAG system.",
+    "ground_truth_answer": "HNSW's recall/speed tradeoff is about the index itself: increasing graph connections or the search-time candidate list raises retrieval recall at the cost of slower queries and a larger index. RAGAS's context precision is a downstream evaluation metric applied after retrieval: it checks whether the retrieved passages that are actually relevant are ranked near the top of the already-returned list. One is an indexing/search tradeoff; the other measures the quality of an already-built pipeline's output ranking.",
+    "expected_source": "llm_evaluation.pdf",
+    "expected_page": 1
+  },
+  {
+    "id": 16,
+    "type": "synthesis",
+    "question": "MCP's tool discovery and a LangGraph agent's tool-calling both let a model use a tool it didn't know about at build time. How does MCP's list_tools mechanism achieve this, and how does that differ from how a LangGraph agent actually executes a tool call?",
+    "ground_truth_answer": "In MCP, a client calls a standard list_tools method against a connected server and receives back, at runtime, tool names, descriptions, and JSON Schema input definitions, letting a model decide which tool to call without that tool being hardcoded at build time. In LangGraph, the LLM instead emits a structured call, a tool name plus JSON arguments, that the runtime looks up and executes against a tool function already registered in that graph, appending the result back into the model's context. MCP standardizes runtime discovery across any compliant server; LangGraph's mechanism just executes calls against tools the graph's own developer already registered.",
+    "expected_source": "mcp_protocol.pdf",
+    "expected_page": 1
+  },
+  {
+    "id": 17,
+    "type": "synthesis",
+    "question": "Both the LLM evaluation and RAG systems documents describe a way a RAG pipeline can silently get worse over time without anyone noticing immediately. Name one such failure mode from each document.",
+    "ground_truth_answer": "From the LLM evaluation document: RAG and agent systems 'fail silently', a wrong or unsupported answer can look just as fluent as a correct one, so without a regression suite, a change like a chunking update that degrades retrieval quality can ship unnoticed. From the RAG systems document: a 'stale index' arises when source documents are updated but the vector store still holds embeddings of the old text.",
+    "expected_source": "rag_systems.pdf",
+    "expected_page": 1
+  },
+  {
+    "id": 18,
+    "type": "adversarial",
+    "question": "What is the current price per million input tokens for Claude Sonnet 4.6?",
+    "ground_truth_answer": "not answerable from corpus",
+    "expected_source": null,
+    "expected_page": null
+  },
+  {
+    "id": 19,
+    "type": "adversarial",
+    "question": "Which specific companies or products use pgvector in production, according to the documents?",
+    "ground_truth_answer": "not answerable from corpus",
+    "expected_source": null,
+    "expected_page": null
+  },
+  {
+    "id": 20,
+    "type": "adversarial",
+    "question": "What programming language is ChromaDB itself implemented in?",
+    "ground_truth_answer": "not answerable from corpus",
+    "expected_source": null,
+    "expected_page": null
+  }
+]
