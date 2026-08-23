@@ -12,17 +12,17 @@ What makes this non-trivial isn't the chat UI — it's that every stage is inspe
 
 ## Screenshots
 
-_Drop screenshots into `screenshots/` with these filenames and they'll render below._
-
 | | |
 |---|---|
 | Console, pipeline mid-run | `screenshots/console.png` |
 | Pipeline graph + retrieval visualizer | `screenshots/pipeline.png` |
 | Eval comparison page | `screenshots/eval.png` |
+| Corrective loop (rewrite + regeneration) in action | `screenshots/self-correction.png` |
 
 ![Console](screenshots/console.png)
 ![Pipeline graph](screenshots/pipeline.png)
 ![Eval page](screenshots/eval.png)
+![Self-correction in action](screenshots/self-correction.png)
 
 ## Architecture
 
