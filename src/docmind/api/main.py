@@ -7,38 +7,82 @@ Run with: python -m docmind.api.main   (or: uvicorn docmind.api.main:app --reloa
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel, Field
+from slowapi import Limiter
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 
 from docmind.agent.graph import run_agent, stream_agent
 from docmind.config import settings
 from docmind.retrieval.retriever import collection_stats, hybrid_search_with_scores
 
 EVAL_DIR = Path("data/eval")
+MAX_QUESTION_LENGTH = 500
+
+limiter = Limiter(key_func=get_remote_address)
 
 app = FastAPI(title="docmind API")
+app.state.limiter = limiter
+
+
+def _rate_limit_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse:
+    return JSONResponse(
+        status_code=429,
+        content={
+            "error": "rate_limit_exceeded",
+            "message": "You've reached the limit of 10 questions per hour. Please try again later.",
+        },
+    )
+
+
+app.add_exception_handler(RateLimitExceeded, _rate_limit_handler)
 
 # Anthropic credentials live only in server-side Settings (loaded from .env)
 # and are never sent to the client -- the frontend only ever talks to this API.
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"http://(localhost|127\.0\.0\.1):\d+",
+    allow_origins=settings.allowed_origins_list,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+# Simple in-process daily cap. Not distributed and resets on process restart --
+# fine for a single-instance deployment (e.g. one HF Space container), not a
+# substitute for real usage-based billing controls at larger scale.
+_daily_counter = {"date": datetime.now(UTC).date(), "count": 0}
+
+
+def _enforce_daily_cap() -> None:
+    today = datetime.now(UTC).date()
+    if _daily_counter["date"] != today:
+        _daily_counter["date"] = today
+        _daily_counter["count"] = 0
+    if _daily_counter["count"] >= settings.daily_request_cap:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                f"This demo has reached its cap of {settings.daily_request_cap} requests "
+                "for today. Please try again tomorrow."
+            ),
+        )
+    _daily_counter["count"] += 1
+
 
 class AskRequest(BaseModel):
-    question: str
+    question: str = Field(..., max_length=MAX_QUESTION_LENGTH)
 
 
 @app.post("/ask")
-def ask(request: AskRequest) -> dict:
-    result = run_agent(request.question)
+@limiter.limit("10/hour")
+def ask(request: Request, ask_request: AskRequest) -> dict:
+    _enforce_daily_cap()
+    result = run_agent(ask_request.question)
     retrieved_chunks = hybrid_search_with_scores(result["final_query"], k=settings.top_k)
     return {
         "answer": result["answer"],
@@ -51,7 +95,10 @@ def ask(request: AskRequest) -> dict:
 
 
 @app.get("/ask/stream")
-def ask_stream(question: str) -> StreamingResponse:
+@limiter.limit("10/hour")
+def ask_stream(request: Request, question: str = Query(..., max_length=MAX_QUESTION_LENGTH)) -> StreamingResponse:
+    _enforce_daily_cap()
+
     def event_generator():
         for event in stream_agent(question):
             yield f"data: {json.dumps(event)}\n\n"

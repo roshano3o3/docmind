@@ -12,5 +12,12 @@ class Settings(BaseSettings):
     top_k: int = 5
     chroma_path: str = "data/chroma"
 
+    daily_request_cap: int = 200
+    allowed_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+
+    @property
+    def allowed_origins_list(self) -> list[str]:
+        return [origin.strip() for origin in self.allowed_origins.split(",") if origin.strip()]
+
 
 settings = Settings()

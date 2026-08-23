@@ -88,7 +88,12 @@ Full per-question breakdown: `data/eval/REPORT.md`.
 - No persistence for conversation history; frontend state is in-memory and lost on refresh.
 - Ingestion only handles PDF, and chunking is fixed-size (800 chars / 120 overlap), not content- or structure-aware.
 - The SSE stream has no reconnect/retry logic — a dropped connection mid-answer requires resubmitting the question.
-- No rate limiting or cost guardrails on the backend. Every `/ask` or `/ask/stream` call is a real, billed sequence of Claude API calls (typically 3-9 depending on whether the correction loop fires).
+- **Guardrails are in place but modest, not production-grade:**
+  - `/ask` and `/ask/stream` are rate-limited to 10 requests/hour per IP (`slowapi`), and a configurable daily cap (`DAILY_REQUEST_CAP`, default 200) stops serving new requests once hit, returning 503.
+  - Both limits are enforced by a single in-process counter — they reset on restart and don't hold across multiple worker processes or instances. Fine for one demo container, not a substitute for real usage-based billing controls at scale.
+  - The per-IP rate limit keys off `request.client.host`; behind a reverse proxy (e.g. Hugging Face Spaces' own proxy layer) that may not reflect the real end-user's IP without `X-Forwarded-For` handling, which isn't implemented here.
+  - Question length is capped at 500 characters to limit prompt-stuffing, but there's no other input sanitization or injection defense beyond what the generation prompt itself instructs.
+  - Every request that gets past these checks is still a real, billed sequence of Claude API calls (typically 3-9, depending on whether the correction loop fires).
 
 ## Setup & run
 
