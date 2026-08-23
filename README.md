@@ -4,25 +4,52 @@ A self-correcting RAG agent over a small PDF corpus: it grades its own retrieval
 
 What makes this non-trivial isn't the chat UI — it's that every stage is inspectable and measured: the retrieval visualizer shows the actual dense/BM25/RRF/rerank score at each stage for every returned chunk, and the `/eval` page shows this agent's real, measured numbers against a naive single-pass baseline on the same 20-question test set, computed with hand-rolled metrics (no ragas) rather than asserted.
 
-## What this demonstrates
+This isn't deployed anywhere live — the proof is this repo, the screenshots below, and a walkthrough video. Everything runs locally in a few minutes with the steps below.
 
-- **Corrective RAG** — a LangGraph state machine that grades retrieved documents for relevance before generating, rewrites the query and retries (capped at 2 attempts) if retrieval looks weak, and re-verifies every claim in the generated answer against the retrieved context, triggering one regeneration attempt if it's ungrounded.
-- **Hybrid retrieval** — dense (sentence-transformers embeddings) and sparse (BM25) search run in parallel, combined with Reciprocal Rank Fusion, then reranked with a cross-encoder. All four scores are surfaced per chunk, not just the final rank.
-- **Measured evaluation, not asserted** — a 20-question hand-built test set (12 factual, 5 cross-document synthesis, 3 deliberately unanswerable), scored with faithfulness / answer relevance / refusal correctness (Claude-as-judge, implemented from scratch) and retrieval precision/recall (plain set membership), run against both this agent and a naive dense-only baseline for direct comparison.
+## Running locally
 
-## Screenshots
+```bash
+git clone https://github.com/roshano3o3/docmind.git
+cd docmind
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -e .
+cp .env.example .env              # edit .env and set ANTHROPIC_API_KEY
+python -m docmind.ingestion.pipeline
+python -m docmind.api.main        # backend on http://127.0.0.1:8000
+```
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev                       # frontend on http://localhost:3000
+```
+
+Requires Python 3.12, Node 20+, and an Anthropic API key. A `Dockerfile` is also included (see "Design decisions" below) — it's provided for self-hosting (e.g. on Hugging Face Spaces' Docker SDK), not something this project currently deploys anywhere. Eval harness commands are in "Setup details" further down.
+
+## Demo
+
+![Self-correction in action](screenshots/self-correction.png)
+
+The corrective loop actually firing: an unanswerable question gets graded not-relevant, the agent rewrites the query and retries (twice, hitting the cap), then falls through to generate anyway and correctly refuses instead of fabricating an answer. This is the clearest single screenshot of what "self-correcting" means in practice.
 
 | | |
 |---|---|
 | Console, pipeline mid-run | `screenshots/console.png` |
 | Pipeline graph + retrieval visualizer | `screenshots/pipeline.png` |
 | Eval comparison page | `screenshots/eval.png` |
-| Corrective loop (rewrite + regeneration) in action | `screenshots/self-correction.png` |
 
 ![Console](screenshots/console.png)
 ![Pipeline graph](screenshots/pipeline.png)
 ![Eval page](screenshots/eval.png)
-![Self-correction in action](screenshots/self-correction.png)
+
+## What this demonstrates
+
+- **Corrective RAG** — a LangGraph state machine that grades retrieved documents for relevance before generating, rewrites the query and retries (capped at 2 attempts) if retrieval looks weak, and re-verifies every claim in the generated answer against the retrieved context, triggering one regeneration attempt if it's ungrounded.
+- **Hybrid retrieval** — dense (sentence-transformers embeddings) and sparse (BM25) search run in parallel, combined with Reciprocal Rank Fusion, then reranked with a cross-encoder. All four scores are surfaced per chunk, not just the final rank.
+- **Measured evaluation, not asserted** — a 20-question hand-built test set (12 factual, 5 cross-document synthesis, 3 deliberately unanswerable), scored with faithfulness / answer relevance / refusal correctness (Claude-as-judge, implemented from scratch) and retrieval precision/recall (plain set membership), run against both this agent and a naive dense-only baseline for direct comparison.
 
 ## Architecture
 
@@ -78,6 +105,7 @@ Full per-question breakdown: `data/eval/REPORT.md`.
 - **Rewrite cap of 2.** Bounds the worst-case cost/latency of the correction loop and guarantees termination. Confirmed empirically: all 3 adversarial questions hit the cap exactly, then fell through to generate anyway and correctly refused rather than looping forever.
 - **One regeneration attempt on ungrounded answers, not an unbounded retry loop.** Same reasoning as the rewrite cap — bounded worst-case cost, with a `low_confidence` flag as the honest fallback when the single retry still isn't grounded, rather than silently retrying indefinitely.
 - **Claude-as-judge metrics implemented from scratch instead of ragas.** More visible math (see `src/docmind/eval/metrics.py`), at the cost of building and maintaining the judging prompts and structured-output schemas ourselves rather than relying on a maintained library.
+- **Docker image provided, not deployed.** The `Dockerfile` builds a self-contained image (models and the Chroma collection baked in at build time) intended for Hugging Face Spaces' Docker SDK — see `README_HF.md`. It hasn't been pushed to a live Space; this project's proof is the local run, screenshots, and demo video, not a hosted URL.
 
 ## Known limitations
 
@@ -95,39 +123,25 @@ Full per-question breakdown: `data/eval/REPORT.md`.
   - Question length is capped at 500 characters to limit prompt-stuffing, but there's no other input sanitization or injection defense beyond what the generation prompt itself instructs.
   - Every request that gets past these checks is still a real, billed sequence of Claude API calls (typically 3-9, depending on whether the correction loop fires).
 
-## Setup & run
+## Setup details
 
-Requires Python 3.12, Node 20+, and an `ANTHROPIC_API_KEY`.
-
-### Backend
-
-```
-cd docmind
-python -m venv .venv
-.venv\Scripts\activate          # or: source .venv/bin/activate
-pip install -e .
-cp .env.example .env             # fill in ANTHROPIC_API_KEY
-python -m docmind.ingestion.pipeline    # ingest data/documents/ into Chroma
-python -m docmind.api.main              # serves http://127.0.0.1:8000
-```
-
-### Frontend
-
-```
-cd frontend
-npm install
-npm run dev                       # serves http://localhost:3000
-```
-
-### Eval (optional, makes real billed Claude calls)
+### Eval harness (optional, makes real billed Claude calls)
 
 ```
 python -m docmind.eval.run_eval --baseline
 python -m docmind.eval.run_eval
 ```
 
+### Environment variables (`.env`)
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | (required) | Claude API access |
+| `ALLOWED_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Comma-separated CORS allowlist |
+| `DAILY_REQUEST_CAP` | `200` | Hard stop on total `/ask` + `/ask/stream` requests per day |
+
 ## Tech stack
 
-**Backend:** Python 3.12, FastAPI, LangGraph, LangChain, Anthropic Claude (`claude-sonnet-4-6`), ChromaDB, sentence-transformers, rank-bm25, pypdf, pydantic-settings.
+**Backend:** Python 3.12, FastAPI, LangGraph, LangChain, Anthropic Claude (`claude-sonnet-4-6`), ChromaDB, sentence-transformers, rank-bm25, pypdf, pydantic-settings, slowapi.
 
 **Frontend:** Next.js 16 (App Router), TypeScript, Tailwind CSS v4, Motion (Framer Motion's successor).

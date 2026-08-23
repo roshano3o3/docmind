@@ -13,7 +13,6 @@ import {
   SUBLABEL_FONT_SIZE,
   TITLE_FONT_SIZE,
   type NodeBox,
-  type LabelChip,
 } from "../lib/pipeline-layout.ts";
 
 interface Check {
